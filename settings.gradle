@@ -1,0 +1,2 @@
+rootProject.name = 'pua-android-probe'
+include ':app'
