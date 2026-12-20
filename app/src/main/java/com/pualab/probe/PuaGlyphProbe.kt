@@ -12,10 +12,13 @@ object PuaGlyphProbe {
         }
     }
 
-    fun probeCodePoint(codePoint: Int): Boolean {
-        val paint = Paint()
+    fun probeCodePoint(codePoint: Int): Pair<Boolean, Float> {
+        val paint = Paint().apply {
+            isAntiAlias = true
+            textSize = 48f
+        }
         val text = String(Character.toChars(codePoint))
-        return paint.hasGlyph(text)
+        return paint.hasGlyph(text) to paint.measureText(text)
     }
 
     fun parseTarget(target: String): Int? {
@@ -29,8 +32,10 @@ object PuaGlyphProbe {
             if (cp == null) {
                 "$target -> INVALID"
             } else {
-                val supported = probeCodePoint(cp)
-                "$target -> hasGlyph=$supported"
+                val (supported, width) = probeCodePoint(cp)
+                val glyph = String(Character.toChars(cp))
+                val wFormatted = String.format(java.util.Locale.US, "%.1f", width)
+                "$target -> hasGlyph=$supported | w=$wFormatted | [$glyph]"
             }
         }
     }
